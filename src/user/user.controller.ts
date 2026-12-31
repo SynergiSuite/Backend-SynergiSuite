@@ -15,10 +15,11 @@ import { JwtWithVerificationGuard } from '../shared/verification.guard';
 import { UpdatePasswordDto } from './dto/update-password.dto';
 import { UserExistGuard, UserNotVerified } from './user.guard';
 import { FrontendSecretGuard } from 'src/shared/frontend-secret.guard';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) { }
 
   @Get()
   findAll() {
@@ -38,6 +39,7 @@ export class UserController {
   }
 
   @Post('request-forgot-password')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(FrontendSecretGuard, UserExistGuard)
   async requestForgotPasswordCode(@Body('email') dataObj: string) {
     return await this.userService.requestForgotPasswordCode(dataObj);

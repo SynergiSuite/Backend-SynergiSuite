@@ -16,19 +16,26 @@ import { existsSync } from 'fs';
         const devPath = join(__dirname, 'templates');
         const prodPath = join(__dirname, '../../mailer/templates');
         const templateDir = existsSync(devPath) ? devPath : prodPath;
+        const port = Number(configService.get('MAILER_PORT') ?? 587);
+        const secure =
+          configService.get<string>('SMTP_SECURE') ?? String(port === 465);
+        const user =
+          configService.get<string>('SMTP_USER') ||
+          configService.get<string>('MAILER_USERNAME');
 
         return {
           transport: {
-            host: configService.get('MAILER_HOST'),
-            port: configService.get('MAILER_PORT'),
-            secure: false,
+            host: configService.get('MAILER_HOST') || 'smtp.gmail.com',
+            port,
+            secure: secure === 'true',
+            requireTLS: secure !== 'true',
             auth: {
-              user: configService.get('MAILER_USERNAME'),
+              user,
               pass: configService.get('MAILER_PASSWORD'),
             },
           },
           defaults: {
-            from: configService.get('MAIL_SENDER'),
+            from: configService.get('MAIL_SENDER') || user,
           },
           template: {
             dir: templateDir, // Path to your templates folder

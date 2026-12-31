@@ -11,10 +11,11 @@ import { Request } from 'express';
 import { JwtGuard } from '../shared/auth.guard';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { FrontendSecretGuard } from 'src/shared/frontend-secret.guard';
+import { Throttle } from '@nestjs/throttler';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(private authService: AuthService) { }
 
   @Post('/new')
   @UseGuards(FrontendSecretGuard, UserAlreadyExistGuard)
@@ -23,6 +24,7 @@ export class AuthController {
   }
 
   @Post('/login')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(FrontendSecretGuard, UserExistGuard)
   async login(@Body() authPayload: PayloadDto) {
     return await this.authService.validateSession(authPayload);
@@ -41,12 +43,14 @@ export class AuthController {
   }
 
   @Patch('forgot-password')
+  @Throttle({ default: { limit: 3, ttl: 60000 } })
   @UseGuards(FrontendSecretGuard, UserExistGuard)
   async forgotPassword(@Body() data: ForgotPasswordDto) {
     return await this.authService.forgotPassword(data);
   }
 
   @Post('logout')
+  @Throttle({ default: { limit: 1, ttl: 60000 } })
   @UseGuards(FrontendSecretGuard, JwtGuard)
   async logout(@Req() data: any) {
     return await this.authService.logout(data.user);

@@ -19,7 +19,7 @@ export class UserHelper {
     private readonly userRepository: Repository<User>,
     private readonly jwtService: JwtService,
     private readonly roleService: RolesService,
-  ) {}
+  ) { }
 
   findAll(): Promise<User[]> {
     return this.userRepository.find();
@@ -61,7 +61,7 @@ export class UserHelper {
       this.logger.error(
         `Failed to find user by email: ${email} ${error.message}`,
       );
-      throw new NotFoundException('User with this email not found.');
+      throw new NotFoundException('Something went wrong.');
     }
   }
 
